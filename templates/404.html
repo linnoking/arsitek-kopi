@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — ARSITEK_KOPI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    .error-page {
+      min-height: calc(100vh - 64px - 90px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      text-align: center;
+      background: var(--neutral-100);
+    }
+    .error-code {
+      font-size: clamp(100px, 20vw, 200px);
+      font-weight: 900;
+      color: var(--neutral-300);
+      line-height: 1;
+      letter-spacing: -8px;
+    }
+    .error-title {
+      font-size: clamp(20px, 4vw, 36px);
+      font-weight: 900;
+      color: var(--dark);
+      margin-top: 24px;
+      letter-spacing: -1px;
+    }
+    .error-desc {
+      font-size: 16px;
+      color: var(--neutral-500);
+      margin-top: 12px;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+    .error-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="{{ url_for('index') }}" class="nav-brand">ARSITEK_KOPI</a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}">Beranda</a>
+    <a href="{{ url_for('menu') }}">Menu</a>
+    <a href="{{ url_for('checkout') }}">Pesanan</a>
+  </div>
+  <button class="mobile-menu-btn" id="mobileBtn" aria-label="Toggle menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+</nav>
+<div class="nav-mobile-panel" id="mobilePanel">
+  <a href="{{ url_for('index') }}">Beranda</a>
+  <a href="{{ url_for('menu') }}">Menu</a>
+  <a href="{{ url_for('checkout') }}">Pesanan</a>
+</div>
+
+<div class="error-page">
+  <div class="error-code">404</div>
+  <h1 class="error-title">HALAMAN TIDAK DITEMUKAN</h1>
+  <p class="error-desc">Sepertinya halaman yang Anda cari tidak ada. Mungkin sudah dipindah atau dihapus dari struktur.</p>
+  <div class="error-actions">
+    <a href="{{ url_for('index') }}" class="btn-dark">Kembali ke Beranda</a>
+    <a href="{{ url_for('menu') }}" class="btn-outline">Lihat Menu</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-brand">ARSITEK_KOPI</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">Kontak</a>
+  </div>
+  <div class="footer-copy">© 2024 ARSITEK_KOPI. HAK CIPTA DILINDUNGI.</div>
+</footer>
+
+<script>
+  const btn = document.getElementById('mobileBtn');
+  const panel = document.getElementById('mobilePanel');
+  btn.addEventListener('click', () => panel.classList.toggle('open'));
+  document.addEventListener('click', (e) => {
+    if (!btn.contains(e.target) && !panel.contains(e.target)) panel.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>

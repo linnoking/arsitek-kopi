@@ -1,0 +1,33 @@
+{% extends 'admin_base.html' %}
+{% block title %}Pelanggan - {% endblock %}
+{% block content %}
+    <div class="header-top fade-up">
+      <h1 class="page-title">Daftar Pelanggan</h1>
+    </div>
+    <div class="table-container fade-up delay-1">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Pelanggan</th>
+            <th>Email</th>
+            <th>Tanggal Bergabung</th>
+            <th>Status Akun</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers %}
+          <tr>
+            <td style="font-weight:600; color:#fff;">{{ customer.name }}</td>
+            <td>{{ customer.email }}</td>
+            <td style="color:var(--text-muted);">{{ customer.created_at.strftime('%d %b %Y') }}</td>
+            <td><span class="status-badge status-completed">Aktif</span></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="text-align:center; padding: 3rem; color: var(--text-muted);">Belum ada pelanggan.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+{% endblock %}

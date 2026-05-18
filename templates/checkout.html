@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran — ARSITEK_KOPI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='checkout.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="checkout-header">
+  <div class="checkout-header-left">
+    <a href="{{ url_for('menu') }}" class="back-btn" title="Kembali ke Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <span class="checkout-page-title">PEMBAYARAN</span>
+  </div>
+  <span class="order-id">{{ cart|length }} Jenis Item</span>
+</header>
+
+{% if not cart %}
+<!-- CART KOSONG -->
+<div style="text-align:center;padding:80px 20px;">
+  <div style="margin-bottom:24px; display:flex; justify-content:center; color: var(--dark);">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <line x1="6" y1="2" x2="6" y2="4"/>
+      <line x1="10" y1="2" x2="10" y2="4"/>
+      <line x1="14" y1="2" x2="14" y2="4"/>
+    </svg>
+  </div>
+  <h2 style="font-weight:900;margin-bottom:8px;">Keranjang Kosong</h2>
+  <p style="color:#666;margin-bottom:24px;">Pilih menu terlebih dahulu sebelum checkout.</p>
+  <a href="{{ url_for('menu') }}" class="btn-dark" style="padding:14px 32px;text-decoration:none;">Lihat Menu</a>
+</div>
+
+{% else %}
+<!-- CHECKOUT FORM -->
+<form method="POST" action="{{ url_for('checkout') }}">
+<div class="checkout-layout">
+
+  <!-- LEFT COLUMN -->
+  <div class="checkout-left">
+
+    <!-- PENGIRIMAN -->
+    <section class="checkout-section">
+      <div class="section-head">
+        <h2 class="checkout-section-title">01. PENGIRIMAN / PENGAMBILAN</h2>
+        <span class="section-required">Required</span>
+      </div>
+      <div class="delivery-options">
+        <label class="delivery-option selected" id="optPickup">
+          <div class="delivery-icon">
+            <img src="{{ url_for('static', filename='public/container1490-9eha.svg') }}" alt="store" width="24" />
+          </div>
+          <div class="delivery-info">
+            <span class="delivery-name">AMBIL DI TEMPAT</span>
+            <span class="delivery-note">Siap dalam 5–10 menit di cabang utama</span>
+          </div>
+          <input type="radio" name="delivery" value="pickup" checked class="delivery-radio" />
+        </label>
+        <label class="delivery-option" id="optDelivery">
+          <div class="delivery-icon">
+            <img src="{{ url_for('static', filename='public/container1502-zd6c.svg') }}" alt="delivery" width="24" />
+          </div>
+          <div class="delivery-info">
+            <span class="delivery-name">ANTAR KE ALAMAT</span>
+            <span class="delivery-note">Estimasi pengantaran: 25–35 menit</span>
+          </div>
+          <input type="radio" name="delivery" value="delivery" class="delivery-radio" />
+        </label>
+      </div>
+      <div class="delivery-address-block" id="deliveryAddressBlock" style="display:none;">
+        <span class="address-label">ALAMAT PENGIRIMAN</span>
+        <input type="text" name="address" placeholder="Masukkan alamat lengkap..."
+          style="width:100%;padding:10px;border:1.5px solid #222;font-size:13px;margin-top:8px;font-family:inherit;" />
+      </div>
+    </section>
+
+    <!-- PEMBAYARAN -->
+    <section class="checkout-section">
+      <div class="section-head">
+        <h2 class="checkout-section-title">02. METODE PEMBAYARAN</h2>
+        <span class="section-required">Method</span>
+      </div>
+      <div class="payment-options">
+        <label class="payment-option" style="cursor:pointer;">
+          <div class="payment-left">
+            <img src="{{ url_for('static', filename='public/container1517-fcrl.svg') }}" alt="GoPay" width="20" />
+            <span class="payment-name">GOPAY</span>
+          </div>
+          <input type="radio" name="payment" value="gopay" style="accent-color:#222;" />
+        </label>
+        <label class="payment-option" style="cursor:pointer;">
+          <div class="payment-left">
+            <img src="{{ url_for('static', filename='public/container1525-uedj.svg') }}" alt="Cash" width="20" />
+            <span class="payment-name">CASH</span>
+          </div>
+          <input type="radio" name="payment" value="cash" checked style="accent-color:#222;" />
+        </label>
+        <label class="payment-option" style="cursor:pointer;">
+          <div class="payment-left">
+            <img src="{{ url_for('static', filename='public/container1533-5v6s.svg') }}" alt="Transfer" width="20" />
+            <span class="payment-name">TRANSFER BANK</span>
+          </div>
+          <input type="radio" name="payment" value="transfer" style="accent-color:#222;" />
+        </label>
+      </div>
+
+      <!-- PAYMENT INSTRUCTIONS -->
+      <div id="paymentInstructions" style="margin-top:20px; padding:20px; border:1px solid var(--neutral-300); border-radius:12px; background:var(--white); display:none;">
+        
+        <div id="instrGopay" style="display:none; text-align:center;">
+          <h4 style="font-weight:800; font-size:15px; margin-bottom:8px; color:var(--dark);">Scan QRIS (GoPay / e-Wallet)</h4>
+          <p style="font-size:12px; color:var(--neutral-500); margin-bottom:16px;">Buka aplikasi e-Wallet Anda dan scan kode QR ini untuk membayar pesanan.</p>
+          <img src="{{ url_for('static', filename='public/qris.svg') }}" alt="QRIS" width="160" style="margin:0 auto; display:block;" />
+          <p style="font-size:11px; color:var(--primary); font-weight:700; margin-top:16px;">Jika sudah scan, pesanan berhasil. Silakan klik "Konfirmasi Pesanan".</p>
+        </div>
+
+        <div id="instrTransfer" style="display:none;">
+          <h4 style="font-weight:800; font-size:15px; margin-bottom:8px; color:var(--dark);">Transfer Bank</h4>
+          <p style="font-size:12px; color:var(--neutral-500); margin-bottom:12px;">Silakan transfer tagihan sebesar <strong id="transferTotal" style="color:var(--dark);"></strong> ke rekening berikut:</p>
+          <div style="background:var(--neutral-100); border:1px dashed var(--neutral-400); padding:16px; border-radius:8px; margin-bottom:12px;">
+            <p style="font-size:18px; font-weight:900; margin:0; letter-spacing:1px; color:var(--dark);">BCA - 0123 4567 89</p>
+            <p style="font-size:12px; color:var(--neutral-500); margin-top:4px;">a/n ARSITEK KOPI INDONESIA</p>
+          </div>
+          <p style="font-size:11px; color:var(--primary); font-weight:700;">Simpan bukti transfer Anda. Klik "Konfirmasi Pesanan" untuk memproses.</p>
+        </div>
+
+        <div id="instrCash" style="display:none;">
+          <h4 style="font-weight:800; font-size:15px; margin-bottom:8px; color:var(--dark);">Bayar Tunai (Cash)</h4>
+          <p style="font-size:12px; color:var(--neutral-500); line-height:1.6;">Siapkan uang tunai Anda saat pesanan diambil di kasir atau saat diantar. Kami sangat menyarankan Anda menyiapkan uang pas agar transaksi lebih efisien.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- RIGHT COLUMN: RINGKASAN -->
+  <aside class="checkout-right">
+    <div class="order-summary">
+      <h2 class="summary-title">RINGKASAN PESANAN</h2>
+
+      <div class="summary-items">
+        {% for item in cart %}
+        <div class="summary-item">
+          <div class="summary-item-left">
+            <div class="summary-item-img"
+              style="background-image:url('{{ url_for('static', filename=item.image) }}');background-size:cover;background-position:center;"></div>
+            <div class="summary-item-details">
+              <span class="summary-item-name">{{ item.name|upper }}</span>
+              <span class="summary-item-variant">{{ item.size|capitalize }} / {{ item.temp|capitalize }}{% if item.addons %} / {{ item.addons|join(', ') }}{% endif %}</span>
+              <span class="summary-item-qty">JUMLAH: {{ "%02d"|format(item.qty) }}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="summary-item-price">Rp {{ "{:,.0f}".format(item.price * item.qty).replace(',', '.') }}</span>
+            <button type="button" onclick="removeItem('{{ item.key }}')"
+              style="font-size:10px;padding:2px 8px;border:1px solid #aaa;background:none;cursor:pointer;">✕ Hapus</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-totals">
+        <div class="total-row">
+          <span class="total-label">SUBTOTAL</span>
+          <span class="total-value" id="valSubtotal">{{ "{:,.0f}".format(subtotal).replace(',', '.') }}</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">BIAYA LAYANAN</span>
+          <span class="total-value">5.000</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">PAJAK (11%)</span>
+          <span class="total-value">{{ "{:,.0f}".format(tax).replace(',', '.') }}</span>
+        </div>
+        <div class="total-row grand">
+          <span class="total-label">TOTAL</span>
+          <span class="total-value">Rp {{ "{:,.0f}".format(grand_total).replace(',', '.') }}</span>
+        </div>
+      </div>
+
+      <div class="summary-actions">
+        <button type="submit" class="btn-dark confirm-btn">KONFIRMASI PESANAN</button>
+        <p class="summary-terms">
+          DENGAN MENGKLIK "KONFIRMASI PESANAN" ANDA MENYETUJUI SYARAT LAYANAN DAN PROTOKOL PRIVASI ARSITEK KOPI.
+        </p>
+      </div>
+
+      <div class="system-note">
+        <img src="{{ url_for('static', filename='public/container1608-avj.svg') }}" alt="info" width="12" />
+        <span>STATUS SISTEM: SEMUA MODUL OPERASIONAL. ENKRIPSI AKTIF.</span>
+      </div>
+    </div>
+  </aside>
+
+</div>
+</form>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="checkout-footer">
+  <div class="checkout-footer-inner">
+    <div>
+      <div class="footer-brand" style="font-size:22px;font-weight:900;letter-spacing:-0.5px;">ARSITEK_KOPI</div>
+      <p style="font-size:12px;color:#5e5e5e;margin-top:6px;line-height:1.5;">
+        Membangun pagi yang lebih baik melalui geometri kaku dan panggangan premium.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Delivery toggle
+  document.querySelectorAll('.delivery-option').forEach(opt => {
+    opt.addEventListener('click', function() {
+      document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
+      this.classList.add('selected');
+      const isDelivery = this.querySelector('input').value === 'delivery';
+      document.getElementById('deliveryAddressBlock').style.display = isDelivery ? 'flex' : 'none';
+    });
+  });
+
+  // Payment toggle
+  const paymentRadios = document.querySelectorAll('input[name="payment"]');
+  const paymentInstructions = document.getElementById('paymentInstructions');
+  const instrGopay = document.getElementById('instrGopay');
+  const instrTransfer = document.getElementById('instrTransfer');
+  const instrCash = document.getElementById('instrCash');
+
+  function updatePaymentUI() {
+    const selected = document.querySelector('input[name="payment"]:checked').value;
+    paymentInstructions.style.display = 'block';
+    instrGopay.style.display = 'none';
+    instrTransfer.style.display = 'none';
+    instrCash.style.display = 'none';
+
+    if (selected === 'gopay') {
+      instrGopay.style.display = 'block';
+    } else if (selected === 'transfer') {
+      instrTransfer.style.display = 'block';
+      document.getElementById('transferTotal').innerText = 'Rp {{ "{:,.0f}".format(grand_total).replace(",", ".") }}';
+    } else if (selected === 'cash') {
+      instrCash.style.display = 'block';
+    }
+  }
+
+  paymentRadios.forEach(r => r.addEventListener('change', updatePaymentUI));
+  updatePaymentUI(); // init on load
+
+  // Remove item from cart
+  async function removeItem(key) {
+    if (!confirm('Hapus item ini dari keranjang?')) return;
+    const res = await fetch('/cart/remove', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key })
+    });
+    const data = await res.json();
+    if (data.success) {
+      location.reload();
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends 'admin_base.html' %}
+{% block title %}Produk - {% endblock %}
+{% block content %}
+    <style>
+      /* Hide just the sidebar logo icon on the Admin Products page */
+      .sidebar .brand-icon {
+        display: none !important;
+      }
+    </style>
+    <div class="header-top fade-up">
+      <h1 class="page-title">Manajemen Produk</h1>
+      <a href="{{ url_for('admin_product_add') }}" class="btn-update" style="padding: 12px 20px; text-decoration:none; display:inline-block;">+ Tambah Produk</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="margin-bottom: 1.5rem;">
+          {% for category, message in messages %}
+            <div style="padding: 12px 16px; border-radius: 8px; font-weight: 500; text-align: center; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="table-container fade-up delay-1">
+      <table>
+        <thead>
+          <tr>
+            <th>Gambar</th>
+            <th>Nama Produk</th>
+            <th>Kategori</th>
+            <th>Harga</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td>
+              {% if product.image_back %}
+                <img src="{{ url_for('static', filename=product.image_back) }}" alt="img" style="width:50px;height:50px;object-fit:cover;border-radius:12px;background:rgba(255,255,255,0.05);" />
+              {% else %}
+                <div style="width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;color:#888;font-size:0.7rem;">N/A</div>
+              {% endif %}
+            </td>
+            <td style="font-weight:600; color:#fff;">{{ product.name }}</td>
+            <td style="text-transform:capitalize">{{ product.category }}</td>
+            <td>Rp {{ "{:,.0f}".format(product.price).replace(',', '.') }}</td>
+            <td>
+              {% if product.is_available %}
+                <span class="status-badge status-completed">Tersedia</span>
+              {% else %}
+                <span class="status-badge status-cancelled">Habis</span>
+              {% endif %}
+            </td>
+            <td style="display:flex; gap:8px; align-items:center;">
+              <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="btn-update" style="background:rgba(255,255,255,0.1); color:#fff; text-decoration:none;">Edit</a>
+              <form action="{{ url_for('admin_product_delete', product_id=product.id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus produk ini?');" style="margin:0;">
+                <button type="submit" class="btn-update" style="background:rgba(239, 68, 68, 0.2); color:#ef4444;">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" style="text-align:center; padding: 3rem; color: var(--text-muted);">Belum ada produk.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+{% endblock %}

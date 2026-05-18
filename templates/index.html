@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARSITEK_KOPI — Kopi Terbaik untuk Hari Anda</title>
+  <meta name="description" content="Pendekatan struktural untuk ritual pagi Anda. Pemanggangan presisi, penyeduhan arsitektural, dan kemewahan dalam kesederhanaan mentah." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <a href="{{ url_for('index') }}" class="nav-brand">ARSITEK_KOPI</a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" class="active">Beranda</a>
+    <a href="{{ url_for('menu') }}">Menu</a>
+    <a href="{{ url_for('checkout') }}">Pesanan</a>
+    {% if session.get('user_id') %}
+      {% if session.get('user_role') == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+    <a href="{{ url_for('menu') }}" class="nav-cta">Pesan Sekarang</a>
+  </div>
+  <button class="mobile-menu-btn" id="mobileBtn" aria-label="Toggle menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+</nav>
+<div class="nav-mobile-panel" id="mobilePanel">
+  <a href="{{ url_for('index') }}">Beranda</a>
+  <a href="{{ url_for('menu') }}">Menu</a>
+  <a href="{{ url_for('checkout') }}">Pesanan</a>
+  {% if session.get('user_id') %}
+    {% if session.get('user_role') == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}">Logout</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">Login</a>
+  {% endif %}
+  <a href="{{ url_for('menu') }}" class="nav-cta" style="margin-top:8px;text-align:center;">Pesan Sekarang</a>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">ARSITEK_KOPI — EST. 2024</div>
+      <h1 class="hero-title">
+        <span>KOPI</span>
+        <span>TERBAIK</span>
+        <span>UNTUK</span>
+        <span>HARI ANDA</span>
+      </h1>
+      <p class="hero-desc">Pendekatan struktural untuk ritual pagi Anda.<br/>Pemanggangan presisi, penyeduhan arsitektural, dan<br/>kemewahan dalam kesederhanaan mentah.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('menu') }}" class="btn-dark">Jelajahi Menu</a>
+        <button class="btn-outline">Proses Kami</button>
+      </div>
+    </div>
+    <div class="hero-image-wrap">
+      <img src="{{ url_for('static', filename='public/taylorfranzgjogrgzxkjeunsplash16335-b45r-700w.png') }}" alt="Coffee" class="hero-img" />
+    </div>
+  </section>
+
+  <!-- ── BANNER PROFIL PELANGGAN ────────────────────────────────────── -->
+  {% if segmen_info and session.get('user_id') %}
+  <section class="ml-banner">
+    <div class="ml-banner-inner">
+      <div class="ml-banner-left">
+        <span class="ml-label">PROFIL PELANGGAN</span>
+        <div class="ml-segmen-row">
+          <h2 class="ml-segmen-nama">{{ segmen_info.segmen | upper }}</h2>
+        </div>
+        <p class="ml-greeting">
+          Halo, <strong>{{ session.get('user_name') }}</strong>! Berdasarkan riwayat pesananmu,
+          kami mengenalmu sebagai <em>{{ segmen_info.segmen }}</em>.
+        </p>
+      </div>
+      <div class="ml-banner-stats">
+        <div class="ml-stat">
+          <span class="ml-stat-val">{{ segmen_info.jumlah_order }}</span>
+          <span class="ml-stat-key">Total Pesanan</span>
+        </div>
+        <div class="ml-stat-divider"></div>
+        <div class="ml-stat">
+          <span class="ml-stat-val">Rp {{ "{:,.0f}".format(segmen_info.total_belanja).replace(',', '.') }}</span>
+          <span class="ml-stat-key">Total Belanja</span>
+        </div>
+        <div class="ml-stat-divider"></div>
+        <div class="ml-stat">
+          {% if segmen_info.hari_terakhir == '-' %}
+            <span class="ml-stat-val">—</span>
+            <span class="ml-stat-key">Belum Ada Pesanan</span>
+          {% else %}
+            <span class="ml-stat-val">{{ segmen_info.hari_terakhir }} hari</span>
+            <span class="ml-stat-key">Sejak Pesanan Terakhir</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="ml-banner-cta">
+        <a href="{{ url_for('menu') }}#paket-rekomendasi" class="btn-dark ml-cta-btn">
+          Lihat Paket Spesial →
+        </a>
+        <span class="ml-cta-sub">{{ segmen_info.paket | length }} paket khusus untukmu</span>
+      </div>
+    </div>
+    <div class="ml-banner-accent">
+      {% if segmen_info.segmen == 'Pelanggan Baru' %}
+        <span class="ml-accent-text">MEMBER BARU</span>
+      {% elif segmen_info.segmen == 'Pelanggan Biasa' %}
+        <span class="ml-accent-text">PELANGGAN REGULER</span>
+      {% else %}
+        <span class="ml-accent-text">PELANGGAN SETIA</span>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- BREWING METHODS -->
+  <section class="brewing-section">
+    <div class="brewing-grid">
+      <div class="brewing-card">
+        <div class="brewing-icon">
+          <img src="{{ url_for('static', filename='public/coffeefilter17014-15l8-200w.png') }}" alt="V60 Pour" />
+        </div>
+        <div class="brewing-name">V60 POUR</div>
+        <div class="brewing-sub">01. Tetes Presisi</div>
+      </div>
+      <div class="brewing-card">
+        <div class="brewing-icon">
+          <img src="{{ url_for('static', filename='public/chemex17011-mf1-200h.png') }}" alt="Chemex" />
+        </div>
+        <div class="brewing-name">CHEMEX</div>
+        <div class="brewing-sub">02. Filtrasi Murni</div>
+      </div>
+      <div class="brewing-card">
+        <div class="brewing-icon">
+          <img src="{{ url_for('static', filename='public/aeropress1705-x7xb-200w.png') }}" alt="Aeropress" />
+        </div>
+        <div class="brewing-name">AEROPRESS</div>
+        <div class="brewing-sub">03. Tekanan Imersi</div>
+      </div>
+      <div class="brewing-card">
+        <div class="brewing-icon">
+          <img src="{{ url_for('static', filename='public/coffee1708-r69-200h.png') }}" alt="Espresso" />
+        </div>
+        <div class="brewing-name">ESPRESSO</div>
+        <div class="brewing-sub">04. Kekuatan Konsentrat</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARISTA PICKS -->
+  <section class="barista-section">
+    <div class="barista-header">
+      <div class="barista-header-left">
+        <span class="section-label">SELEKSI TERKURASI</span>
+        <h2 class="barista-title">PILIHAN BARISTA PEKAN INI</h2>
+      </div>
+    </div>
+    <div class="barista-grid">
+      <div class="barista-card">
+        <div class="barista-card-header">
+          <span class="day-num">01</span>
+          <span class="day-tag">SENIN</span>
+        </div>
+        <h3 class="barista-drink">KOPI SUSU GULA AREN</h3>
+        <p class="barista-desc">Perpaduan espresso arabika dengan susu segar dan manisnya gula aren alami. Seimbang dan memikat.</p>
+        <div class="barista-time">
+          <img src="{{ url_for('static', filename='public/container1227-kioi.svg') }}" alt="clock" class="time-icon" />
+          <span>07:00 AM - 11:00 AM</span>
+        </div>
+      </div>
+      <div class="barista-card">
+        <div class="barista-card-header">
+          <span class="day-num">02</span>
+          <span class="day-tag">SELASA</span>
+        </div>
+        <h3 class="barista-drink">KOPI TUBRUK GAYO</h3>
+        <p class="barista-desc">Metode penyeduhan tradisional dengan biji kopi Aceh Gayo. Body tebal dengan aroma rempah yang kuat.</p>
+        <div class="barista-time">
+          <img src="{{ url_for('static', filename='public/container1241-k0l.svg') }}" alt="clock" class="time-icon" />
+          <span>08:00 AM - 12:00 PM</span>
+        </div>
+      </div>
+      <div class="barista-card">
+        <div class="barista-card-header">
+          <span class="day-num">03</span>
+          <span class="day-tag">RABU</span>
+        </div>
+        <h3 class="barista-drink">FLAT WHITE BALI KINTAMANI</h3>
+        <p class="barista-desc">Espresso dengan profil citrus Bali yang cerah, dipadukan dengan micro-foam susu yang lembut.</p>
+        <div class="barista-time">
+          <img src="{{ url_for('static', filename='public/container1255-icj.svg') }}" alt="clock" class="time-icon" />
+          <span>07:30 AM - 11:30 AM</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="booking-section">
+    <div class="booking-image">
+      <img src="{{ url_for('static', filename='public/pexelsd7me19991324096916338-5wxb-700w.png') }}" alt="Coffee shop" />
+    </div>
+    <div class="booking-form-wrap">
+      <span class="section-label">RESERVASI</span>
+      <h2 class="booking-title">PESAN MEJA</h2>
+      <form class="booking-form" id="bookingForm">
+        <div class="form-field">
+          <label class="form-label">Nama Lengkap</label>
+          <div class="form-input-wrap">
+            <input type="text" id="bookName" class="form-input" placeholder="Nama lengkap Anda" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Tanggal</label>
+          <div class="form-input-wrap">
+            <input type="date" id="bookDate" class="form-input" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Permintaan Khusus</label>
+          <div class="form-input-wrap">
+            <textarea class="form-input form-textarea" placeholder="Contoh: Kursi dekat jendela, pencahayaan khusus..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-dark" style="width:100%;padding:18px 0;font-size:13px;letter-spacing:0.5px;">Konfirmasi Reservasi</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section class="testimonial-section">
+    <div class="testimonial-inner">
+      <img src="{{ url_for('static', filename='public/container1300-50me.svg') }}" alt="quote" class="quote-icon" />
+      <blockquote class="testimonial-text">
+        "SETIAP TETES ADALAH KONSTRUKSI RASA. KAMI MEMBANGUN PENGALAMAN KOPI NUSANTARA MELALUI PRESISI STRUKTURAL DAN KEJUJURAN BAHAN BAKU."
+      </blockquote>
+      <div class="testimonial-attr">
+        <div class="attr-divider"></div>
+        <span class="attr-title">KRITIKUS DESAIN</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">ARSITEK_KOPI</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">Twitter</a>
+    <a href="#">Kebijakan Privasi</a>
+    <a href="#">Kontak</a>
+  </div>
+  <div class="footer-copy">© 2026 ARSITEK_KOPI. HAK CIPTA DILINDUNGI.</div>
+</footer>
+
+<!-- RESERVATION MODAL -->
+<div class="modal-overlay" id="reserveModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Reservasi Berhasil</h3>
+      <button class="modal-close" id="closeModalBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="modalMessage" style="margin:0;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-dark" style="width:100%" id="modalOkBtn">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const btn = document.getElementById('mobileBtn');
+  const panel = document.getElementById('mobilePanel');
+  btn.addEventListener('click', () => panel.classList.toggle('open'));
+  document.addEventListener('click', (e) => {
+    if (!btn.contains(e.target) && !panel.contains(e.target)) panel.classList.remove('open');
+  });
+  // Booking Form Submission
+  const bookingForm = document.getElementById('bookingForm');
+  if(bookingForm) {
+    bookingForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('bookName').value;
+      const date = document.getElementById('bookDate').value;
+      
+      const btn = this.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      
+      btn.textContent = 'Memproses...';
+      btn.style.background = '#555';
+      btn.disabled = true;
+      
+      setTimeout(() => {
+        document.getElementById('modalMessage').innerHTML = `Terima kasih <strong>${name}</strong>!<br/><br/>Meja Anda untuk tanggal <strong>${date}</strong> telah kami siapkan.<br/>Kami tunggu kedatangannya di Arsitek Kopi.`;
+        document.getElementById('reserveModal').classList.add('active');
+        
+        this.reset();
+        btn.textContent = originalText;
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 1000);
+    });
+  }
+
+  // Close Modal logic
+  const reserveModal = document.getElementById('reserveModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const modalOkBtn = document.getElementById('modalOkBtn');
+
+  function closeModal() {
+    reserveModal.classList.remove('active');
+  }
+
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (modalOkBtn) modalOkBtn.addEventListener('click', closeModal);
+  if (reserveModal) {
+    reserveModal.addEventListener('click', (e) => {
+      if (e.target === reserveModal) closeModal();
+    });
+  }
+</script>
+
+</body>
+</html>

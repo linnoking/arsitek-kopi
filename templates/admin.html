@@ -1,0 +1,81 @@
+{% extends 'admin_base.html' %}
+{% block content %}
+
+    <div class="header-top fade-up">
+      <h1 class="page-title">Ikhtisar Pesanan</h1>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="text-align:right">
+          <div style="font-size:0.9rem; font-weight:600">Admin Utama</div>
+          <div style="font-size:0.75rem; color:var(--text-muted)">Superuser</div>
+        </div>
+        <img src="https://ui-avatars.com/api/?name=Admin&background=d4af37&color=000" alt="Admin" style="width:40px; height:40px; border-radius:50%;" />
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card highlight fade-up delay-1">
+        <div class="stat-label">Total Pendapatan (Selesai)</div>
+        <div class="stat-value">Rp {{ "{:,.0f}".format(total_revenue).replace(',', '.') }}</div>
+      </div>
+      <div class="stat-card fade-up delay-2">
+        <div class="stat-label">Total Pesanan Masuk</div>
+        <div class="stat-value">{{ total_orders }}</div>
+      </div>
+      <div class="stat-card fade-up delay-3">
+        <div class="stat-label">Pesanan Perlu Diproses</div>
+        <div class="stat-value" style="color: var(--warning)">{{ pending_orders }}</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container fade-up delay-3">
+      <div class="table-header">
+        <div class="table-title">Daftar Transaksi Terbaru</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Pesanan</th>
+            <th>Waktu</th>
+            <th>Tipe / Pembayaran</th>
+            <th>Total Harga</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td class="order-code">{{ order.order_code }}</td>
+            <td style="color:var(--text-muted); font-size:0.9rem">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+              <div style="text-transform:capitalize">{{ order.delivery_type }}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted); text-transform:capitalize">{{ order.payment_method }}</div>
+            </td>
+            <td style="font-weight:600">Rp {{ "{:,.0f}".format(order.total).replace(',', '.') }}</td>
+            <td>
+              <span class="status-badge status-{{ order.status }}">{{ order.status }}</span>
+            </td>
+            <td>
+              <form class="action-form" action="{{ url_for('update_order_status', order_id=order.id) }}" method="POST">
+                <select name="status" class="status-select">
+                  <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Dikonfirmasi</option>
+                  <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Diproses</option>
+                  <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Selesai</option>
+                  <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Dibatalkan</option>
+                </select>
+                <button type="submit" class="btn-update">Update</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" style="text-align:center; padding: 3rem; color: var(--text-muted);">Belum ada pesanan yang masuk.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  
+{% endblock %}

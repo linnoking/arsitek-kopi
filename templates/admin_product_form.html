@@ -1,0 +1,52 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ 'Edit' if product else 'Tambah' }} Produk - {% endblock %}
+{% block content %}
+<style>
+  .form-group { margin-bottom: 1.5rem; }
+  .form-label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .form-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--card-border); color: #fff; padding: 14px 16px; border-radius: 12px; font-family: inherit; font-size: 1rem; transition: all 0.3s ease; outline: none; }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1); }
+  .form-card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 20px; padding: 2.5rem; max-width: 600px; }
+</style>
+
+<div class="header-top fade-up">
+  <h1 class="page-title">{{ 'Edit' if product else 'Tambah' }} Produk</h1>
+  <a href="{{ url_for('admin_products') }}" class="btn-update" style="background:rgba(255,255,255,0.1); color:#fff; text-decoration:none;">Kembali</a>
+</div>
+
+<div class="form-card fade-up delay-1">
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Nama Produk</label>
+      <input type="text" name="name" class="form-input" value="{{ product.name if product else '' }}" required>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select name="category" class="form-input" required>
+        <option value="khas" {% if product and product.category == 'khas' %}selected{% endif %}>Khas</option>
+        <option value="manual" {% if product and product.category == 'manual' %}selected{% endif %}>Manual Brew</option>
+        <option value="camilan" {% if product and product.category == 'camilan' %}selected{% endif %}>Camilan</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Harga (Rp)</label>
+      <input type="number" name="price" class="form-input" value="{{ product.price if product else '' }}" required>
+    </div>
+    
+    <div class="form-group" style="display:flex; align-items:center; gap:12px;">
+      <input type="checkbox" name="is_available" id="is_available" style="width:20px; height:20px; accent-color: var(--accent);" {% if not product or product.is_available %}checked{% endif %}>
+      <label for="is_available" style="color:#fff; font-weight:500; cursor:pointer;">Produk Tersedia (Stok Ada)</label>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Path Gambar</label>
+      <input type="text" name="image_back" class="form-input" value="{{ product.image_back if product else 'public/namagambar.png' }}">
+      <small style="color:var(--text-muted); display:block; margin-top:6px;">Contoh: <code>public/coffee.png</code> (harus ada di folder static/public)</small>
+    </div>
+    
+    <button type="submit" class="btn-update" style="width:100%; padding:14px; font-size:1rem; margin-top:1rem;">Simpan Produk</button>
+  </form>
+</div>
+{% endblock %}

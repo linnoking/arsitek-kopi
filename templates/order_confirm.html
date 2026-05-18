@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesanan Dikonfirmasi — ARSITEK_KOPI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body { 
+      background-color: #f2f2f2;
+      background-image: radial-gradient(#d1d1d1 1px, transparent 1px);
+      background-size: 20px 20px;
+      font-family: 'Inter', sans-serif;
+      margin: 0; 
+      color: #111;
+    }
+    .confirm-wrap { 
+      max-width: 600px; 
+      margin: 80px auto; 
+      padding: 0 20px 80px; 
+    }
+    .receipt-card { 
+      background: #fff; 
+      border-radius: 16px;
+      padding: 60px 48px; 
+      box-shadow: 0 30px 60px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .receipt-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 6px;
+      background: #111;
+    }
+    .confirm-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .success-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      background: #f8f8f8;
+      border-radius: 50%;
+      margin-bottom: 24px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+    }
+    .success-icon svg { color: #111; }
+    .confirm-title { 
+      font-size: 32px; 
+      font-weight: 900; 
+      letter-spacing: -1.5px; 
+      margin-bottom: 8px; 
+      line-height: 1.1;
+    }
+    .confirm-sub { 
+      color: #666; 
+      font-size: 15px; 
+    }
+    
+    .order-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      background: #f8f8f8;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      border: 1px solid #eee;
+    }
+    .meta-block { display: flex; flex-direction: column; gap: 4px; }
+    .meta-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .meta-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: #111; letter-spacing: -0.5px; }
+    
+    .status-badge { 
+      display: inline-flex; 
+      align-items: center;
+      padding: 6px 12px; 
+      background: #111; 
+      color: #fff; 
+      font-size: 11px; 
+      font-family: 'Space Mono', monospace;
+      font-weight: 700; 
+      letter-spacing: 1px; 
+      border-radius: 20px; 
+    }
+    
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: #eee; }
+    
+    .items-list { margin-bottom: 40px; }
+    .item-row { 
+      display: flex; 
+      justify-content: space-between; 
+      padding: 16px 0; 
+      border-bottom: 1px solid #f2f2f2; 
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: #111; }
+    .item-meta { color: #888; font-size: 13px; }
+    .item-price { font-weight: 700; font-size: 15px; font-family: 'Space Mono', monospace; color: #111; }
+    
+    .totals-block {
+      background: #fafafa;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      border: 1px solid #eee;
+    }
+    .total-row { 
+      display: flex; 
+      justify-content: space-between; 
+      font-size: 14px; 
+      color: #666;
+      margin-bottom: 12px;
+    }
+    .total-row:last-child { margin-bottom: 0; }
+    .grand-row { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      margin-top: 16px; 
+      padding-top: 16px; 
+      border-top: 1px dashed #ccc; 
+    }
+    .grand-label { font-weight: 900; font-size: 16px; color: #111; }
+    .grand-val { font-size: 24px; font-weight: 900; font-family: 'Space Mono', monospace; color: #111; letter-spacing: -1px; }
+    
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .detail-item { display: flex; flex-direction: column; gap: 6px; }
+    .detail-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .detail-val { font-size: 14px; font-weight: 600; color: #111; line-height: 1.5; }
+    
+    .actions { display: flex; gap: 16px; }
+    .btn-outline, .btn-solid {
+      flex: 1;
+      padding: 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline {
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #111;
+    }
+    .btn-outline:hover { background: #f8f8f8; border-color: #111; }
+    .btn-solid {
+      border: 1px solid #111;
+      background: #111;
+      color: #fff;
+    }
+    .btn-solid:hover { background: #333; border-color: #333; }
+    
+    @media (max-width: 600px) {
+      .receipt-card { padding: 40px 24px; }
+      .confirm-title { font-size: 28px; }
+      .order-meta { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .actions { flex-direction: column-reverse; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav" style="border-bottom: 1px solid #e0e0e0; background: #fff;">
+  <a href="{{ url_for('index') }}" class="nav-brand">ARSITEK_KOPI</a>
+  <div class="nav-links">
+    <a href="{{ url_for('menu') }}">Menu</a>
+  </div>
+</nav>
+
+<div class="confirm-wrap">
+  <div class="receipt-card">
+
+    <div class="confirm-header">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="36" height="36">
+          <path stroke-linecap="square" stroke-linejoin="miter" d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline stroke-linecap="square" stroke-linejoin="miter" points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <div class="confirm-title">Pesanan Berhasil</div>
+      <div class="confirm-sub">Terima kasih, pesanan Anda sedang kami siapkan.</div>
+    </div>
+
+    <div class="order-meta">
+      <div class="meta-block">
+        <span class="meta-label">Nomor Pesanan</span>
+        <span class="meta-val">{{ order.order_code }}</span>
+      </div>
+      <div class="meta-block" style="align-items: flex-end;">
+        <span class="meta-label" style="margin-bottom: 4px;">Status</span>
+        <span class="status-badge">{{ order.status|upper }}</span>
+      </div>
+    </div>
+
+    <div class="items-list">
+      <div class="section-title">Item Pesanan</div>
+      {% for item in order.items %}
+      <div class="item-row">
+        <div>
+          <div class="item-name">{{ item.product_name }}</div>
+          <div class="item-meta">{{ item.options|title }} · Qty: {{ item.quantity }}</div>
+        </div>
+        <div class="item-price">Rp {{ "{:,.0f}".format(item.price * item.quantity).replace(',', '.') }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="totals-block">
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span style="font-family: 'Space Mono', monospace; font-weight:700; color:#111;">Rp {{ "{:,.0f}".format(order.subtotal).replace(',', '.') }}</span>
+      </div>
+      <div class="total-row">
+        <span>Biaya Layanan</span>
+        <span style="font-family: 'Space Mono', monospace; font-weight:700; color:#111;">Rp {{ "{:,.0f}".format(order.service_fee).replace(',', '.') }}</span>
+      </div>
+      <div class="total-row">
+        <span>Pajak (11%)</span>
+        <span style="font-family: 'Space Mono', monospace; font-weight:700; color:#111;">Rp {{ "{:,.0f}".format(order.tax).replace(',', '.') }}</span>
+      </div>
+      <div class="grand-row">
+        <span class="grand-label">Total Pembayaran</span>
+        <span class="grand-val">Rp {{ "{:,.0f}".format(order.total).replace(',', '.') }}</span>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-item">
+        <span class="detail-label">Metode Pengiriman</span>
+        <span class="detail-val">{{ 'Ambil di Tempat' if order.delivery_type == 'pickup' else 'Antar ke Alamat' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Metode Pembayaran</span>
+        <span class="detail-val">{{ order.payment_method|upper }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Waktu Pemesanan</span>
+        <span class="detail-val" id="orderTime" data-utc="{{ order.created_at.isoformat() }}Z">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+      </div>
+      {% if order.delivery_address %}
+      <div class="detail-item">
+        <span class="detail-label">Alamat Pengiriman</span>
+        <span class="detail-val">{{ order.delivery_address }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="actions">
+      <a href="{{ url_for('menu') }}" class="btn-outline">Pesan Lagi</a>
+      <a href="{{ url_for('index') }}" class="btn-solid">Kembali ke Beranda</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Convert UTC time to local timezone
+  const timeSpan = document.getElementById('orderTime');
+  if (timeSpan && timeSpan.dataset.utc) {
+    const d = new Date(timeSpan.dataset.utc);
+    timeSpan.textContent = d.toLocaleString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    }).replace(/\./g, ':');
+  }
+</script>
+
+</body>
+</html>

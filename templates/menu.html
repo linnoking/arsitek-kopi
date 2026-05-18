@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — ARSITEK_KOPI</title>
+  <meta name="description" content="Menu khas nusantara, seduh manual, dan camilan pilihan dari ARSITEK_KOPI." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='menu.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <a href="{{ url_for('index') }}" class="nav-brand">ARSITEK_KOPI</a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}">Beranda</a>
+    <a href="{{ url_for('menu') }}" class="active">Menu</a>
+    <a href="{{ url_for('checkout') }}">Pesanan</a>
+    <div class="nav-icons">
+      <button class="nav-icon-btn" title="Keranjang" onclick="window.location='{{ url_for('checkout') }}'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </button>
+    </div>
+  </div>
+  <button class="mobile-menu-btn" id="mobileBtn" aria-label="Toggle menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+</nav>
+<div class="nav-mobile-panel" id="mobilePanel">
+  <a href="{{ url_for('index') }}">Beranda</a>
+  <a href="{{ url_for('menu') }}">Menu</a>
+  <a href="{{ url_for('checkout') }}">Pesanan</a>
+</div>
+
+<div class="menu-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="menu-sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-label">Indeks</div>
+      <nav class="sidebar-nav">
+        {% if segmen_info and session.get('user_id') %}
+        <a href="#paket-rekomendasi" class="sidebar-link" style="color:var(--primary);border-left-color:var(--primary);">
+          Paket Spesial
+        </a>
+        {% endif %}
+        <a href="#menu-khas"    class="sidebar-link active">01 Menu Khas</a>
+        <a href="#seduh-manual" class="sidebar-link">02 Seduh Manual</a>
+        <a href="#camilan"      class="sidebar-link">03 Camilan</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- MAIN MENU CONTENT -->
+  <main class="menu-main">
+
+    <!-- ── ML: PAKET REKOMENDASI ─────────────────────────────────────────── -->
+    {% if segmen_info and session.get('user_id') %}
+    <section id="paket-rekomendasi" class="menu-section paket-section">
+      <div class="paket-header">
+        <div>
+          <span class="paket-label">REKOMENDASI PERSONAL · {{ segmen_info.segmen | upper }}</span>
+          <h2 class="paket-title">Paket Spesial Untukmu</h2>
+        </div>
+        <span class="paket-badge
+          {% if segmen_info.segmen == 'Pelanggan Baru' %}paket-badge--baru
+          {% elif segmen_info.segmen == 'Pelanggan Biasa' %}paket-badge--biasa
+          {% else %}paket-badge--setia{% endif %}">
+          {% if segmen_info.segmen == 'Pelanggan Baru' %}HARGA PALING TERJANGKAU
+          {% elif segmen_info.segmen == 'Pelanggan Biasa' %}PILIHAN VARIASI
+          {% else %}PRODUK TERBAIK KAMI{% endif %}
+        </span>
+      </div>
+      <div class="paket-grid">
+        {% for paket in segmen_info.paket %}
+        <div class="paket-card
+          {% if segmen_info.segmen == 'Pelanggan Setia' %}paket-card--premium{% endif %}">
+          <div class="paket-card-top">
+            <div class="paket-num">{{ '0' ~ loop.index if loop.index < 10 else loop.index }}</div>
+            <div class="paket-nama">{{ paket.nama }}</div>
+          </div>
+          <p class="paket-isi">{{ paket.isi }}</p>
+          <div class="paket-footer">
+            <span class="paket-harga">Rp {{ "{:,.0f}".format(paket.harga).replace(',', '.') }}</span>
+            <button type="button" class="btn-sm paket-btn"
+              data-products='{{ paket.get('product_names', []) | tojson | e }}'
+              onclick="addPaketToCart(this)">
+              + Tambah Semua
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- MENU KHAS -->
+    <section id="menu-khas" class="menu-section">
+      <div class="menu-section-title">Menu Khas Nusantara</div>
+      <div class="menu-items-grid">
+        {% for p in products_khas %}
+        <div class="menu-item-card">
+          <div class="menu-item-image">
+            <img src="{{ url_for('static', filename=p.image_front) }}" alt="{{ p.name }}" class="menu-item-img-front" />
+            <img src="{{ url_for('static', filename=p.image_back) }}"  alt="" class="menu-item-img-back" />
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-head">
+              <span class="menu-item-name">{{ p.name }}</span>
+              <span class="menu-item-price">Rp {{ "{:,.0f}".format(p.price).replace(',', '.') }}</span>
+            </div>
+            <p class="menu-item-desc">{{ p.description }}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="{{ url_for('detail', product_id=p.id) }}" class="btn-sm" style="text-decoration:none;">Lihat Detail</a>
+              <button class="btn-sm" style="background:#555;"
+                onclick="addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }})"> Keranjang</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- SEDUH MANUAL -->
+    <section id="seduh-manual" class="menu-section">
+      <div class="menu-section-title-row">
+        <span class="menu-section-title">Seduh Manual</span>
+        <span class="menu-section-sub">/ VAR. 2.1</span>
+      </div>
+      <div class="small-items-grid">
+        {% for p in products_manual %}
+        <div class="small-item-card">
+          <div class="small-item-image">
+            <img src="{{ url_for('static', filename=p.image_front) }}" alt="{{ p.name }}" class="small-img-front" />
+            <img src="{{ url_for('static', filename=p.image_back) }}"  alt="" class="small-img-back" />
+          </div>
+          <h3 class="small-item-name">{{ p.name }}</h3>
+          <span class="small-item-price">Rp {{ "{:,.0f}".format(p.price).replace(',', '.') }}</span>
+          <div style="display:flex;gap:6px;margin-top:6px;padding:0 20px;">
+            <a href="{{ url_for('detail', product_id=p.id) }}" class="btn-sm" style="text-decoration:none;font-size:11px;">Detail</a>
+            <button class="btn-sm" onclick="addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }})"> Keranjang</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- CAMILAN -->
+    <section id="camilan" class="menu-section">
+      <div class="menu-section-title-row">
+        <span class="menu-section-title">Camilan</span>
+        <span class="menu-section-sub">/ SUP. 0.4</span>
+      </div>
+      <div class="horizontal-items">
+        {% for p in products_camilan %}
+        <div class="horizontal-item">
+          <div class="h-item-image">
+            <img src="{{ url_for('static', filename=p.image_front) }}" alt="{{ p.name }}" class="h-img-front" />
+            <img src="{{ url_for('static', filename=p.image_back) }}"  alt="" class="h-img-back" />
+          </div>
+          <div class="h-item-info">
+            <div>
+              <h3 class="h-item-name">{{ p.name }}</h3>
+              <p class="h-item-desc">{{ p.description }}</p>
+            </div>
+          </div>
+          <div class="h-item-actions">
+            <span class="h-item-price">Rp {{ "{:,.0f}".format(p.price).replace(',', '.') }}</span>
+            <button class="btn-sm" onclick="addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }})">Tambah</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- CART BAR -->
+<div class="cart-bar{% if cart_count > 0 %} visible{% endif %}" id="cartBar">
+  <span class="cart-bar-text" id="cartText">
+    {% if cart_count > 0 %}{{ cart_count }} item · Rp {{ "{:,.0f}".format(cart_total).replace(',', '.') }}{% else %}0 item dipilih{% endif %}
+  </span>
+  <a href="{{ url_for('checkout') }}" class="btn-dark" style="padding:12px 28px;font-size:13px;">Lanjut ke Pembayaran →</a>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">ARSITEK_KOPI</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">Kebijakan Privasi</a>
+    <a href="#">Kontak</a>
+  </div>
+  <div class="footer-copy">© 2026 ARSITEK_KOPI. HAK CIPTA DILINDUNGI.</div>
+</footer>
+
+<script>
+  // Mobile menu
+  const btn = document.getElementById('mobileBtn');
+  const panel = document.getElementById('mobilePanel');
+  btn.addEventListener('click', () => panel.classList.toggle('open'));
+  document.addEventListener('click', (e) => {
+    if (!btn.contains(e.target) && !panel.contains(e.target)) panel.classList.remove('open');
+  });
+
+  // Cart state
+  let cartCount = {{ cart_count }};
+  let cartTotal = {{ cart_total }};
+
+  function updateCartBar() {
+    const bar = document.getElementById('cartBar');
+    const txt = document.getElementById('cartText');
+    if (cartCount > 0) {
+      bar.classList.add('visible');
+      txt.textContent = `${cartCount} item · Rp ${cartTotal.toLocaleString('id-ID')}`;
+    } else {
+      bar.classList.remove('visible');
+      txt.textContent = '0 item dipilih';
+    }
+  }
+
+  async function addPaketToCart(btn) {
+    const productNames = JSON.parse(btn.dataset.products || '[]');
+    if (!productNames || productNames.length === 0) {
+      console.error('Tidak ada produk di paket');
+      return;
+    }
+    const orig = btn.textContent;
+    btn.textContent = 'Menambahkan...';
+    btn.disabled = true;
+
+    try {
+      console.log('addPaketToCart', productNames);
+      const res = await fetch('/cart/add_paket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_names: productNames })
+      });
+      if (res.status === 401) {
+        // Belum login — arahkan ke halaman login dengan next
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.href);
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.success) {
+        cartCount = data.cart_count;
+        cartTotal = data.cart_total;
+        updateCartBar();
+        btn.textContent = 'Menuju keranjang...';
+        btn.style.background = '#1a7a1a';
+        window.location.href = '{{ url_for('checkout') }}';
+        return;
+      }
+
+      const msg = data.error || 'Gagal menambahkan paket';
+      console.error('addPaketToCart error:', msg, data);
+      btn.textContent = 'Gagal!';
+      btn.style.background = '#c0392b';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.background = ''; 
+        btn.disabled = false;
+      }, 2000);
+    } catch(e) {
+      console.error('addPaketToCart exception:', e);
+      btn.textContent = orig;
+      btn.style.background = '#c0392b';
+      btn.disabled = false;
+    }
+  }
+
+  async function addToCart(productId, name, price) {
+    try {
+      const res = await fetch('/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: productId, size: 'kecil', temp: 'es', addons: [] })
+      });
+      if (res.status === 401) {
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.href);
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        cartCount = data.cart_count;
+        cartTotal = data.cart_total;
+        updateCartBar();
+        // Flash feedback
+        const btns = document.querySelectorAll(`button[onclick*="addToCart(${productId},"]`);
+        btns.forEach(b => {
+          const orig = b.textContent;
+          b.textContent = '✓ Ditambahkan';
+          b.style.background = '#1a7a1a';
+          setTimeout(() => { b.textContent = orig; b.style.background = ''; }, 1500);
+        });
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  // Sidebar smooth scroll highlight
+  const sections    = document.querySelectorAll('.menu-section');
+  const sidebarLinks = document.querySelectorAll('.sidebar-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    sidebarLinks.forEach(l => {
+      l.classList.remove('active');
+      if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

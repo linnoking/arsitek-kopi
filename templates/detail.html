@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ product.name }} — ARSITEK_KOPI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='detail.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <a href="{{ url_for('index') }}" class="nav-brand">ARSITEK_KOPI</a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}">Beranda</a>
+    <a href="{{ url_for('menu') }}" class="active">Menu</a>
+    <a href="{{ url_for('checkout') }}">Pesanan</a>
+    <div class="nav-icons">
+      <button class="nav-icon-btn" onclick="window.location='{{ url_for('checkout') }}'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </button>
+    </div>
+  </div>
+  <button class="mobile-menu-btn" id="mobileBtn" aria-label="Toggle menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+</nav>
+<div class="nav-mobile-panel" id="mobilePanel">
+  <a href="{{ url_for('index') }}">Beranda</a>
+  <a href="{{ url_for('menu') }}">Menu</a>
+  <a href="{{ url_for('checkout') }}">Pesanan</a>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="{{ url_for('menu') }}">← Kembali ke Menu</a>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">{{ product.name }}</span>
+</div>
+
+<main class="detail-page">
+
+  <!-- LEFT: PRODUCT IMAGE -->
+  <div class="detail-left">
+    <div class="product-image-wrap">
+      <img src="{{ url_for('static', filename=product.image_back) }}" alt="{{ product.name }}" class="product-image" />
+      <div class="blueprint-badge">Blueprint V1.0 / {{ product.category|upper }}-{{ "%02d"|format(product.id) }}</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: PRODUCT INFO -->
+  <div class="detail-right">
+
+    <div class="product-category">Kategori:
+      {% if product.category == 'khas' %}Signature Series
+      {% elif product.category == 'manual' %}Seduh Manual
+      {% else %}Camilan{% endif %}
+    </div>
+
+    <h1 class="product-name">{{ product.name }}</h1>
+
+    <div class="product-price">Rp {{ "{:,.0f}".format(product.price).replace(',', '.') }}</div>
+
+    <div class="product-desc-block">
+      <p class="product-desc">{{ product.description }}</p>
+    </div>
+
+    {% if product.category != 'camilan' %}
+    <!-- OPTIONS -->
+    <div class="product-options">
+      <div class="option-group">
+        <span class="option-label">Pilih Ukuran</span>
+        <div class="option-buttons" id="sizeGroup">
+          <button class="opt-btn active" data-group="size" data-val="kecil">Kecil</button>
+          <button class="opt-btn" data-group="size" data-val="besar">Besar</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <span class="option-label">Temperatur</span>
+        <div class="option-buttons" id="tempGroup">
+          <button class="opt-btn active" data-group="temp" data-val="es">Es</button>
+          <button class="opt-btn" data-group="temp" data-val="panas">Panas</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <span class="option-label">Tambahan Opsional</span>
+        <div class="addon-list">
+          <label class="addon-item">
+            <span class="addon-name">Ekstra Gula</span>
+            <input type="checkbox" class="addon-check" value="Ekstra Gula" />
+            <span class="addon-checkbox"></span>
+          </label>
+          <label class="addon-item">
+            <span class="addon-name">Shot Espresso</span>
+            <input type="checkbox" class="addon-check" value="Shot Espresso" />
+            <span class="addon-checkbox addon-checkbox-empty"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ADD TO CART -->
+    <div class="product-action">
+      <button class="btn-add-cart" id="addCartBtn" onclick="handleAddCart()">
+        Tambah ke Keranjang
+      </button>
+      <div class="trust-badge">
+        <img src="{{ url_for('static', filename='public/container1880-5cve.svg') }}" alt="verified" class="trust-icon" />
+        <span>Standar Teknis Arsitek Kopi</span>
+      </div>
+    </div>
+
+    <!-- SPEC -->
+    <div class="spec-section">
+      <h2 class="spec-title">Informasi Produk</h2>
+      <div class="spec-grid">
+        <div class="spec-card">
+          <span class="spec-label">Nama</span>
+          <span class="spec-value">{{ product.name }}</span>
+          <img src="{{ url_for('static', filename='public/background1893-5xwt-200h.png') }}" alt="" class="spec-bar" />
+        </div>
+        <div class="spec-card">
+          <span class="spec-label">Kategori</span>
+          <span class="spec-value">{{ product.category|capitalize }}</span>
+          <img src="{{ url_for('static', filename='public/background1899-925og-200h.png') }}" alt="" class="spec-bar" />
+        </div>
+        <div class="spec-card">
+          <span class="spec-label">Harga</span>
+          <span class="spec-value">Rp {{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
+          <img src="{{ url_for('static', filename='public/background1905-mpjh-200h.png') }}" alt="" class="spec-bar" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">ARSITEK_KOPI</div>
+  <div class="footer-links">
+    <a href="#">Tentang Kami</a>
+    <a href="#">Kebijakan Privasi</a>
+    <a href="#">Hubungi Arsitek</a>
+  </div>
+  <div class="footer-copy">© 2024 ARSITEK_KOPI. Dokumen Teknis.</div>
+</footer>
+
+<script>
+  const PRODUCT_ID = {{ product.id }};
+
+  // Mobile menu
+  const btn = document.getElementById('mobileBtn');
+  const panel = document.getElementById('mobilePanel');
+  btn.addEventListener('click', () => panel.classList.toggle('open'));
+  document.addEventListener('click', (e) => {
+    if (!btn.contains(e.target) && !panel.contains(e.target)) panel.classList.remove('open');
+  });
+
+  // Option toggle
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.addEventListener('click', function() {
+      const group = this.dataset.group;
+      document.querySelectorAll(`.opt-btn[data-group="${group}"]`).forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Checkbox visual
+  document.querySelectorAll('.addon-check').forEach(cb => {
+    cb.addEventListener('change', function() {
+      this.nextElementSibling.classList.toggle('checked', this.checked);
+    });
+  });
+
+  // Add to cart
+  async function handleAddCart() {
+    const cartBtn = document.getElementById('addCartBtn');
+    const size    = document.querySelector('.opt-btn[data-group="size"].active')?.dataset.val  || 'kecil';
+    const temp    = document.querySelector('.opt-btn[data-group="temp"].active')?.dataset.val  || 'es';
+    const addons  = [...document.querySelectorAll('.addon-check:checked')].map(c => c.value);
+
+    cartBtn.textContent = 'Menambahkan...';
+    cartBtn.disabled = true;
+
+    try {
+      const res = await fetch('/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: PRODUCT_ID, size, temp, addons })
+      });
+      const data = await res.json();
+      if (data.success) {
+        cartBtn.textContent = '✓ Ditambahkan ke Keranjang';
+        cartBtn.style.background = '#1a7a1a';
+        setTimeout(() => {
+          cartBtn.textContent = 'Tambah ke Keranjang';
+          cartBtn.style.background = '';
+          cartBtn.disabled = false;
+        }, 2000);
+      }
+    } catch(e) {
+      cartBtn.textContent = 'Coba Lagi';
+      cartBtn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
